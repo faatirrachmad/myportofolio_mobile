@@ -1,6 +1,6 @@
 # MyPortfolio Mobile
 
-Aplikasi portofolio pribadi berbasis Flutter untuk menampilkan identitas pemilik portofolio, menavigasi halaman, dan mengisi formulir proyek. Proyek ini melanjutkan aplikasi Flutter Tutorial 08 dengan materi Tutorial 09: Flutter Navigation, Layouts, Forms, and Input Elements.
+Aplikasi portofolio pribadi berbasis Flutter untuk menampilkan identitas pemilik dan mengisi formulir proyek.
 
 ## Fitur
 
@@ -10,7 +10,7 @@ Aplikasi portofolio pribadi berbasis Flutter untuk menampilkan identitas pemilik
 - Menampilkan `SnackBar` yang menyebut nama kartu ketika kartu aksi ditekan.
 - Menyediakan drawer untuk berpindah ke halaman utama atau formulir tambah proyek.
 - Menavigasikan kartu Tambah Proyek ke formulir dengan `Navigator.push()`.
-- Memvalidasi nama dan deskripsi proyek, lalu menampilkan kategori, teknologi, dan tautan yang diisi pada dialog konfirmasi.
+- Memvalidasi nama, deskripsi, dan tautan proyek, lalu menampilkan ringkasan isian pada dialog.
 - Memisahkan halaman di `lib/screens/` dan widget bersama di `lib/widgets/`.
 
 ## Menjalankan aplikasi
@@ -71,6 +71,16 @@ lib/
 
    Hot reload memasukkan perubahan kode Dart ke aplikasi yang sedang berjalan dan mempertahankan state saat ini bila memungkinkan. Hot restart menjalankan ulang kode aplikasi dari awal sehingga state di memori dibuat ulang. Restart penuh diperlukan jika perubahan tidak dapat diterapkan oleh hot reload, misalnya perubahan kode native/platform, konfigurasi plugin, atau inisialisasi yang hanya berjalan saat aplikasi mulai. Untuk perubahan tampilan Dart biasa, hot reload biasanya cukup; untuk memeriksa alur inisialisasi dari keadaan awal, gunakan hot restart.
 
+### Tugas 8
+
+1. `Navigator.push()` menambahkan halaman formulir ke atas stack, sehingga tombol kembali membawa pengguna ke halaman utama. `Navigator.pushReplacement()` mengganti halaman aktif; opsi Home di drawer menggunakannya untuk kembali ke halaman utama. `Navigator.pop()` menutup dialog ringkasan.
+
+2. `Scaffold` menyediakan kerangka halaman, termasuk `AppBar`, drawer, dan konten. Drawer yang sama dipakai di halaman utama dan formulir. Keduanya mengambil warna `AppBar` dari `Theme.of(context).colorScheme.primary`, sehingga tema portofolio tetap konsisten.
+
+3. Formulir memakai `Column` dan `Padding` untuk menyusun serta memberi jarak antarinput. `SingleChildScrollView` memungkinkan formulir digulir ketika layar sempit atau keyboard terbuka, sedangkan `SafeArea` menjaga konten dari area sistem.
+
+4. `GlobalKey<FormState>` memberi tombol Simpan akses ke `FormState`. Tombol memanggil `validate()` sebelum menyimpan nilai dan menampilkan dialog. Validator menolak nama atau deskripsi kosong maupun berisi spasi saja, serta tautan yang bukan URL HTTP/HTTPS dengan host. `TextInputType.url` membantu memilih keyboard URL, tetapi validator tetap diperlukan untuk memeriksa nilainya.
+
 ## Disclosure penggunaan AI
 
-ChatGPT Codex digunakan untuk membaca Tutorial 09 beserta rubrik prasyaratnya, meninjau kode awal, menerapkan navigasi, drawer, formulir, validasi, dialog konfirmasi, dan refactoring folder. Implementasi mengikuti [Tutorial 09 PBP UI](https://pbp.cs.ui.ac.id/tutorial/tutorial-9.html). Formulir hanya menampilkan konfirmasi dan belum menyimpan data proyek ke database, sesuai langkah tutorial.
+Saya menggunakan ChatGPT Codex untuk membaca ketentuan Tugas 8 dan membantu meninjau validasi, navigasi kartu, serta tampilan formulir. Prompt yang digunakan meminta Codex mengerjakan tugas sesuai ketentuan dalam empat commit, dengan README sebagai commit terakhir. Formulir menampilkan ringkasan isian dan belum menyimpan proyek ke database.

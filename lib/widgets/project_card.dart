@@ -5,11 +5,13 @@ class ItemHomepage {
   final String name;
   final IconData icon;
   final Color color;
+  final bool opensProjectForm;
 
   const ItemHomepage({
     required this.name,
     required this.icon,
     required this.color,
+    this.opensProjectForm = false,
   });
 }
 
@@ -32,7 +34,7 @@ class ItemCard extends StatelessWidget {
                 content: Text('Kamu telah menekan tombol ${item.name}!'),
               ),
             );
-          if (item.name == 'Tambah Proyek') {
+          if (item.opensProjectForm) {
             Navigator.push(
               context,
               MaterialPageRoute(builder: (context) => const ProjectFormPage()),

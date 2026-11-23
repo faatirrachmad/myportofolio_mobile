@@ -19,6 +19,7 @@ class MyHomePage extends StatelessWidget {
       name: 'Tambah Proyek',
       icon: Icons.add_circle,
       color: Color(0xFF4F46E5),
+      opensProjectForm: true,
     ),
     ItemHomepage(name: 'Logout', icon: Icons.logout, color: Color(0xFF0F766E)),
   ];

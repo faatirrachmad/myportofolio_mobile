@@ -37,11 +37,12 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
 
   void _showProject() {
     if (!_formKey.currentState!.validate()) return;
+    _formKey.currentState!.save();
 
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Proyek berhasil disimpan!'),
+        title: const Text('Ringkasan Proyek'),
         content: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -95,7 +96,8 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
                       borderRadius: BorderRadius.circular(5),
                     ),
                   ),
-                  onChanged: (value) => setState(() => _projectName = value),
+                  textCapitalization: TextCapitalization.words,
+                  onSaved: (value) => _projectName = value!.trim(),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return 'Nama proyek tidak boleh kosong.';
@@ -116,7 +118,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
                       borderRadius: BorderRadius.circular(5),
                     ),
                   ),
-                  onChanged: (value) => setState(() => _description = value),
+                  onSaved: (value) => _description = value!.trim(),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return 'Deskripsi proyek tidak boleh kosong.';
@@ -143,8 +145,8 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
                         ),
                       )
                       .toList(),
-                  onChanged: (value) {
-                    if (value != null) setState(() => _category = value);
+                  onSaved: (value) {
+                    if (value != null) _category = value;
                   },
                 ),
               ),
@@ -158,13 +160,14 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
                       borderRadius: BorderRadius.circular(5),
                     ),
                   ),
-                  onChanged: (value) => setState(() => _technologies = value),
+                  onSaved: (value) => _technologies = value!.trim(),
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.all(8),
                 child: TextFormField(
                   keyboardType: TextInputType.url,
+                  autocorrect: false,
                   decoration: InputDecoration(
                     hintText: 'URL Proyek (opsional)',
                     labelText: 'Tautan Proyek',
@@ -172,7 +175,19 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
                       borderRadius: BorderRadius.circular(5),
                     ),
                   ),
-                  onChanged: (value) => setState(() => _projectLink = value),
+                  onSaved: (value) => _projectLink = value!.trim(),
+                  validator: (value) {
+                    final link = value?.trim() ?? '';
+                    if (link.isEmpty) return null;
+
+                    final uri = Uri.tryParse(link);
+                    if (uri == null ||
+                        !uri.hasAuthority ||
+                        (uri.scheme != 'http' && uri.scheme != 'https')) {
+                      return 'Masukkan URL HTTP atau HTTPS yang valid.';
+                    }
+                    return null;
+                  },
                 ),
               ),
               Align(
@@ -181,7 +196,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
                   padding: const EdgeInsets.all(8),
                   child: ElevatedButton(
                     onPressed: _showProject,
-                    child: const Text('Save'),
+                    child: const Text('Simpan'),
                   ),
                 ),
               ),

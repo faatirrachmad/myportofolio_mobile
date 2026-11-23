@@ -74,133 +74,139 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Center(child: Text('Add Project Form')),
+        title: const Center(child: Text('Tambah Proyek')),
         backgroundColor: Theme.of(context).colorScheme.primary,
         foregroundColor: Colors.white,
       ),
       drawer: const LeftDrawer(),
-      body: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: TextFormField(
-                  decoration: InputDecoration(
-                    hintText: 'Nama Proyek',
-                    labelText: 'Nama Proyek',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                  ),
-                  textCapitalization: TextCapitalization.words,
-                  onSaved: (value) => _projectName = value!.trim(),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Nama proyek tidak boleh kosong.';
-                    }
-                    return null;
-                  },
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: TextFormField(
-                  maxLines: 5,
-                  decoration: InputDecoration(
-                    hintText: 'Deskripsi Proyek',
-                    labelText: 'Deskripsi Proyek',
-                    alignLabelWithHint: true,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                  ),
-                  onSaved: (value) => _description = value!.trim(),
-                  validator: (value) {
-                    if (value == null || value.trim().isEmpty) {
-                      return 'Deskripsi proyek tidak boleh kosong.';
-                    }
-                    return null;
-                  },
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: DropdownButtonFormField<String>(
-                  decoration: InputDecoration(
-                    labelText: 'Kategori Proyek',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                  ),
-                  initialValue: _category,
-                  items: _categories
-                      .map(
-                        (category) => DropdownMenuItem(
-                          value: category,
-                          child: Text(category),
-                        ),
-                      )
-                      .toList(),
-                  onSaved: (value) {
-                    if (value != null) _category = value;
-                  },
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: TextFormField(
-                  decoration: InputDecoration(
-                    hintText: 'Contoh: Flutter, Django, Figma',
-                    labelText: 'Teknologi yang Digunakan',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                  ),
-                  onSaved: (value) => _technologies = value!.trim(),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: TextFormField(
-                  keyboardType: TextInputType.url,
-                  autocorrect: false,
-                  decoration: InputDecoration(
-                    hintText: 'URL Proyek (opsional)',
-                    labelText: 'Tautan Proyek',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                  ),
-                  onSaved: (value) => _projectLink = value!.trim(),
-                  validator: (value) {
-                    final link = value?.trim() ?? '';
-                    if (link.isEmpty) return null;
-
-                    final uri = Uri.tryParse(link);
-                    if (uri == null ||
-                        !uri.hasAuthority ||
-                        (uri.scheme != 'http' && uri.scheme != 'https')) {
-                      return 'Masukkan URL HTTP atau HTTPS yang valid.';
-                    }
-                    return null;
-                  },
-                ),
-              ),
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: Padding(
+      body: SafeArea(
+        top: false,
+        child: Form(
+          key: _formKey,
+          child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.fromLTRB(0, 8, 0, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
                   padding: const EdgeInsets.all(8),
-                  child: ElevatedButton(
-                    onPressed: _showProject,
-                    child: const Text('Simpan'),
+                  child: TextFormField(
+                    decoration: InputDecoration(
+                      hintText: 'Nama Proyek',
+                      labelText: 'Nama Proyek',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                    ),
+                    textCapitalization: TextCapitalization.words,
+                    onSaved: (value) => _projectName = value!.trim(),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Nama proyek tidak boleh kosong.';
+                      }
+                      return null;
+                    },
                   ),
                 ),
-              ),
-            ],
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: TextFormField(
+                    maxLines: 5,
+                    decoration: InputDecoration(
+                      hintText: 'Deskripsi Proyek',
+                      labelText: 'Deskripsi Proyek',
+                      alignLabelWithHint: true,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                    ),
+                    onSaved: (value) => _description = value!.trim(),
+                    validator: (value) {
+                      if (value == null || value.trim().isEmpty) {
+                        return 'Deskripsi proyek tidak boleh kosong.';
+                      }
+                      return null;
+                    },
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: DropdownButtonFormField<String>(
+                    decoration: InputDecoration(
+                      labelText: 'Kategori Proyek',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                    ),
+                    initialValue: _category,
+                    items: _categories
+                        .map(
+                          (category) => DropdownMenuItem(
+                            value: category,
+                            child: Text(category),
+                          ),
+                        )
+                        .toList(),
+                    onSaved: (value) {
+                      if (value != null) _category = value;
+                    },
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: TextFormField(
+                    decoration: InputDecoration(
+                      hintText: 'Contoh: Flutter, Django, Figma',
+                      labelText: 'Teknologi yang Digunakan',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                    ),
+                    onSaved: (value) => _technologies = value!.trim(),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: TextFormField(
+                    keyboardType: TextInputType.url,
+                    autocorrect: false,
+                    decoration: InputDecoration(
+                      hintText: 'URL Proyek (opsional)',
+                      labelText: 'Tautan Proyek',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                    ),
+                    onSaved: (value) => _projectLink = value!.trim(),
+                    validator: (value) {
+                      final link = value?.trim() ?? '';
+                      if (link.isEmpty) return null;
+
+                      final uri = Uri.tryParse(link);
+                      if (uri == null ||
+                          !uri.hasAuthority ||
+                          uri.host.isEmpty ||
+                          (uri.scheme != 'http' && uri.scheme != 'https')) {
+                        return 'Masukkan URL HTTP atau HTTPS yang valid.';
+                      }
+                      return null;
+                    },
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton(
+                      onPressed: _showProject,
+                      child: const Text('Simpan'),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:myportofolio_mobile/widgets/project_card.dart';
 
@@ -14,6 +14,7 @@ class MyHomePage extends StatelessWidget {
       name: 'Lihat Proyek',
       icon: Icons.folder,
       color: Color(0xFFF59E0B),
+      opensProjectList: true,
     ),
     ItemHomepage(
       name: 'Tambah Proyek',

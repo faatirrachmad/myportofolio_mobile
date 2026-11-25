@@ -1,17 +1,24 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:myportofolio_mobile/screens/login_screen.dart';
+import 'package:myportofolio_mobile/screens/project_list_screen.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
+import 'package:myportofolio_mobile/widgets/auth_guard.dart';
+import 'package:provider/provider.dart';
 
 class ItemHomepage {
   final String name;
   final IconData icon;
   final Color color;
   final bool opensProjectForm;
+  final bool opensProjectList;
 
   const ItemHomepage({
     required this.name,
     required this.icon,
     required this.color,
     this.opensProjectForm = false,
+    this.opensProjectList = false,
   });
 }
 
@@ -34,11 +41,46 @@ class ItemCard extends StatelessWidget {
                 content: Text('Kamu telah menekan tombol ${item.name}!'),
               ),
             );
-          if (item.opensProjectForm) {
+          if (item.opensProjectList) {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => const ProjectFormPage()),
+              MaterialPageRoute(builder: (_) => const ProjectListScreen()),
             );
+          } else if (item.opensProjectForm) {
+            ensureLoggedIn(context).then((allowed) {
+              if (!allowed || !context.mounted) return;
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const ProjectFormPage(),
+                ),
+              );
+            });
+          } else if (item.name == 'Logout') {
+            final auth = context.read<AuthState>();
+            if (auth.isLoggedIn) {
+              auth
+                  .logout()
+                  .then((_) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Berhasil logout.')),
+                      );
+                    }
+                  })
+                  .catchError((Object error) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Logout gagal: $error')),
+                      );
+                    }
+                  });
+            } else {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const LoginScreen()),
+              );
+            }
           }
         },
         child: Container(

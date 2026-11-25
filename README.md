@@ -10,8 +10,12 @@ Aplikasi portofolio pribadi berbasis Flutter untuk menampilkan identitas pemilik
 - Menampilkan `SnackBar` yang menyebut nama kartu ketika kartu aksi ditekan.
 - Menyediakan drawer untuk berpindah ke halaman utama atau formulir tambah proyek.
 - Menavigasikan kartu Tambah Proyek ke formulir dengan `Navigator.push()`.
-- Memvalidasi nama, deskripsi, dan tautan proyek, lalu menampilkan ringkasan isian pada dialog.
+- Memvalidasi data proyek sebelum mengirimkannya ke backend.
 - Memisahkan halaman di `lib/screens/` dan widget bersama di `lib/widgets/`.
+- Memuat daftar dan detail proyek dari Django REST Framework.
+- Login dan logout menggunakan token DRF, serta melindungi aksi tambah proyek.
+- Mengirim proyek baru ke API dengan header autentikasi token.
+- Menyediakan GitHub Actions untuk analisis, pemeriksaan format, dan build APK.
 
 ## Menjalankan aplikasi
 
@@ -19,8 +23,17 @@ Pastikan Flutter SDK sudah terpasang dan tersedia di `PATH`. Jalankan perintah b
 
 ```bash
 flutter pub get
+dart run build_runner build
 flutter run
 ```
+
+Secara default, aplikasi mengakses backend Django di `http://10.0.2.2:8000` (alamat localhost dari Android Emulator). Untuk Chrome/Web, jalankan dengan URL backend lokal berikut:
+
+```bash
+flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000
+```
+
+Untuk backend yang sudah di-deploy, ganti URL dengan HTTPS backend tersebut. Di GitHub, tambahkan repository variable `API_BASE_URL` pada **Settings → Secrets and variables → Actions → Variables** agar workflow build mengarah ke backend deployment.
 
 Jalankan analisis statis dari direktori utama proyek:
 
@@ -32,16 +45,38 @@ flutter analyze
 
 ```text
 lib/
-├── main.dart                  # bootstrap MyApp dan konfigurasi MaterialApp
+├── main.dart                  # bootstrap dan penyedia dependency aplikasi
+├── config.dart                # URL dasar API yang dapat dioverride
+├── models/
+│   └── project.dart           # model JSON proyek
+├── services/
+│   ├── api_client.dart        # HTTP client dan endpoint DRF
+│   └── auth_state.dart        # state token login/logout
 ├── screens/
 │   ├── menu.dart              # halaman utama dan InfoCard
-│   └── project_form.dart      # formulir proyek dan dialog konfirmasi
+│   ├── login_screen.dart      # form autentikasi token
+│   ├── project_list_screen.dart # daftar proyek dari API
+│   ├── project_detail_screen.dart # detail proyek
+│   └── project_form.dart      # form POST proyek terautentikasi
 └── widgets/
-    ├── left_drawer.dart       # navigasi halaman utama dan formulir
-    └── project_card.dart     # model ItemHomepage dan kartu aksi
+    ├── auth_guard.dart        # meminta login untuk aksi terlindungi
+    ├── left_drawer.dart       # navigasi dan aksi login/logout
+    └── project_card.dart      # model ItemHomepage dan kartu aksi
 ```
 
-`MyApp` mengatur tema dan halaman awal. `MyHomePage` menyusun informasi profil dan kartu aksi. `ProjectFormPage` menangani input dan validasi proyek. `LeftDrawer` menyediakan navigasi dari kedua halaman.
+`MyApp` menyediakan `ApiClient` dan `AuthState` melalui Provider. `ProjectListScreen` meminta daftar proyek publik; `LoginScreen` memperoleh token DRF; dan `ProjectFormPage` mengirim proyek dengan token tersebut. Token hanya disimpan di memori dan hilang saat aplikasi dimulai ulang.
+
+## Tutorial 10: Networking, Authentication, and Integration
+
+Implementasi Flutter mengikuti kontrak API Tutorial 07: `GET /api/v1/projects/`, `POST /api/v1/projects/`, `POST /api/v1/auth/token/`, dan `POST /api/v1/auth/logout/`. Backend Django tidak termasuk repo mobile ini, sehingga endpoint perlu tersedia secara terpisah. Untuk emulator Android, backend lokal harus menerima koneksi pada `10.0.2.2:8000` dan mengizinkan host tersebut. Trafik HTTP lokal diizinkan pada konfigurasi Android debug tutorial; produksi sebaiknya menggunakan HTTPS.
+
+Model `Project` memakai `json_serializable`. File hasil generate `*.g.dart` tidak disimpan di Git; buat ulang setelah `flutter pub get` dengan:
+
+```bash
+dart run build_runner build
+```
+
+Workflow `.github/workflows/main.yaml` berjalan saat push ke `main` dan pull request. Workflow Very Good memeriksa format, analisis, dan widget test; job berikutnya membangun APK release lalu mengunggah `app-release-apk` sebagai artifact. Jika belum mengatur variable `API_BASE_URL`, build memakai URL default emulator.
 
 ## Jawaban reflektif
 
@@ -83,4 +118,4 @@ lib/
 
 ## Disclosure penggunaan AI
 
-Saya menggunakan ChatGPT Codex untuk membaca ketentuan Tugas 8 dan membantu meninjau validasi, navigasi kartu, serta tampilan formulir. Prompt yang digunakan meminta Codex mengerjakan tugas sesuai ketentuan dalam empat commit, dengan README sebagai commit terakhir. Formulir menampilkan ringkasan isian dan belum menyimpan proyek ke database.
+Saya menggunakan ChatGPT Codex untuk membaca ketentuan tutorial dan mengimplementasikan integrasi jaringan, autentikasi token, tampilan proyek, workflow CI/CD, serta dokumentasi repo.

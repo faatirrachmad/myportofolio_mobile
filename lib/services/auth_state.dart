@@ -16,6 +16,14 @@ class AuthState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Drops the local token without calling the server, e.g. after a 401
+  /// response where the token is already invalid on the backend.
+  void clearSession() {
+    if (_token == null) return;
+    _token = null;
+    notifyListeners();
+  }
+
   Future<void> logout() async {
     final current = _token;
     if (current == null) return;

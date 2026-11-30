@@ -28,6 +28,12 @@ class MyHomePage extends StatelessWidget {
       color: Color(0xFFDB2777),
       opensExperienceList: true,
     ),
+    ItemHomepage(
+      name: 'Tambah Pengalaman',
+      icon: Icons.add_task,
+      color: Color(0xFF7C3AED),
+      opensExperienceForm: true,
+    ),
     ItemHomepage(name: 'Logout', icon: Icons.logout, color: Color(0xFF0F766E)),
   ];
 

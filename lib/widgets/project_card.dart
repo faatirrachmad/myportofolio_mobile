@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:myportofolio_mobile/screens/experience_form.dart';
 import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
 import 'package:myportofolio_mobile/screens/login_screen.dart';
 import 'package:myportofolio_mobile/screens/project_list_screen.dart';
@@ -14,6 +15,7 @@ class ItemHomepage {
   final bool opensProjectForm;
   final bool opensProjectList;
   final bool opensExperienceList;
+  final bool opensExperienceForm;
 
   const ItemHomepage({
     required this.name,
@@ -22,6 +24,7 @@ class ItemHomepage {
     this.opensProjectForm = false,
     this.opensProjectList = false,
     this.opensExperienceList = false,
+    this.opensExperienceForm = false,
   });
 }
 
@@ -54,6 +57,8 @@ class ItemCard extends StatelessWidget {
               context,
               MaterialPageRoute(builder: (_) => const ExperienceListScreen()),
             );
+          } else if (item.opensExperienceForm) {
+            openExperienceForm(context);
           } else if (item.opensProjectForm) {
             ensureLoggedIn(context).then((allowed) {
               if (!allowed || !context.mounted) return;

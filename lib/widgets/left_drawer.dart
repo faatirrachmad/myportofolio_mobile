@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:myportofolio_mobile/screens/experience_form.dart';
 import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
 import 'package:myportofolio_mobile/screens/login_screen.dart';
 import 'package:myportofolio_mobile/screens/menu.dart';
@@ -100,6 +101,15 @@ class LeftDrawer extends StatelessWidget {
                     );
                   }
                 });
+              },
+            ),
+          if (isLoggedIn)
+            ListTile(
+              leading: const Icon(Icons.add_task),
+              title: const Text('Add Experience'),
+              onTap: () {
+                Navigator.pop(context);
+                openExperienceForm(context);
               },
             ),
           if (isLoggedIn)

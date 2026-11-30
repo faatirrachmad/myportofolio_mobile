@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:myportofolio_mobile/models/experience.dart';
 import 'package:myportofolio_mobile/screens/experience_detail_screen.dart';
+import 'package:myportofolio_mobile/screens/experience_form.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
 import 'package:myportofolio_mobile/widgets/date_text.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
@@ -35,10 +36,20 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
     }
   }
 
+  Future<void> _addExperience() async {
+    final created = await openExperienceForm(context);
+    if (created && mounted) await _reload();
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Daftar Pengalaman')),
     drawer: const LeftDrawer(),
+    floatingActionButton: FloatingActionButton.extended(
+      onPressed: _addExperience,
+      icon: const Icon(Icons.add),
+      label: const Text('Tambah'),
+    ),
     body: FutureBuilder<List<Experience>>(
       future: _experiencesFuture,
       builder: (context, snapshot) {

@@ -4,6 +4,7 @@ import 'package:myportofolio_mobile/services/api_client.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:myportofolio_mobile/widgets/auth_guard.dart';
+import 'package:myportofolio_mobile/widgets/validators.dart';
 import 'package:provider/provider.dart';
 
 class ProjectFormPage extends StatefulWidget {
@@ -58,18 +59,14 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
       if (mounted) Navigator.pop(context, true);
     } on ApiException catch (error) {
       if (error.statusCode == 401 && mounted) {
-        try {
-          await context.read<AuthState>().logout();
-        } catch (_) {
-          // AuthState clears the expired token even when server logout fails.
-        }
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Sesi berakhir. Silakan login kembali.'),
-            ),
-          );
-        }
+        // Token is already invalid on the server, so only clear it locally.
+        context.read<AuthState>().clearSession();
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Sesi berakhir. Silakan login kembali.'),
+          ),
+        );
+        await ensureLoggedIn(context);
       } else if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Gagal menyimpan proyek: ${error.message}')),
@@ -177,12 +174,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
                       if (link.isEmpty) {
                         return 'Project URL tidak boleh kosong.';
                       }
-
-                      final uri = Uri.tryParse(link);
-                      if (uri == null ||
-                          !uri.hasAuthority ||
-                          uri.host.isEmpty ||
-                          (uri.scheme != 'http' && uri.scheme != 'https')) {
+                      if (!isValidHttpUrl(link)) {
                         return 'Masukkan URL HTTP atau HTTPS yang valid.';
                       }
                       return null;
@@ -202,18 +194,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
                       ),
                     ),
                     onSaved: (value) => _projectImageUrl = value!.trim(),
-                    validator: (value) {
-                      final link = value?.trim() ?? '';
-                      if (link.isEmpty) return null;
-                      final uri = Uri.tryParse(link);
-                      if (uri == null ||
-                          !uri.hasAuthority ||
-                          uri.host.isEmpty ||
-                          (uri.scheme != 'http' && uri.scheme != 'https')) {
-                        return 'Masukkan URL HTTP/HTTPS yang valid.';
-                      }
-                      return null;
-                    },
+                    validator: optionalHttpUrl,
                   ),
                 ),
                 Padding(

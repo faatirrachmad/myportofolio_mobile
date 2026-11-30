@@ -11,6 +11,7 @@ void main() {
     expect(find.text('Selamat datang di MyPortfolio Mobile!'), findsOneWidget);
     expect(find.text('Lihat Proyek'), findsOneWidget);
     expect(find.text('Tambah Proyek'), findsOneWidget);
+    expect(find.text('Lihat Pengalaman'), findsOneWidget);
     expect(find.text('Logout'), findsOneWidget);
   });
 }

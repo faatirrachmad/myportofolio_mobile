@@ -16,15 +16,21 @@ class _ProjectListScreenState extends State<ProjectListScreen> {
   late Future<List<Project>> _projectsFuture;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
+  void initState() {
+    super.initState();
     _projectsFuture = context.read<ApiClient>().getProjects();
   }
 
   Future<void> _reload() async {
     final future = context.read<ApiClient>().getProjects();
-    setState(() => _projectsFuture = future);
-    await future;
+    setState(() {
+      _projectsFuture = future;
+    });
+    try {
+      await future;
+    } catch (_) {
+      // FutureBuilder already shows the error state with a retry button.
+    }
   }
 
   @override
